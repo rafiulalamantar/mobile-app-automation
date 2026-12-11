@@ -22,8 +22,10 @@ That program is called an **automated test**.
 7. [Reading the results](#-reading-the-results)
 8. [How one test works, line by line](#-how-one-test-works-line-by-line)
 9. [Write your first test (exercise)](#-write-your-first-test-exercise)
-10. [When something goes wrong](#-when-something-goes-wrong)
-11. [Lessons learned in this project](#-lessons-learned-in-this-project)
+10. [Learn Mobilewright with examples](#-learn-mobilewright-with-examples)
+11. [Settings you can change (config)](#-settings-you-can-change-config)
+12. [When something goes wrong](#-when-something-goes-wrong)
+13. [Lessons learned in this project](#-lessons-learned-in-this-project)
 
 ---
 
@@ -101,7 +103,8 @@ mobile-app-automation/
 ├── tests/                    ← 🧪 THE TESTS. Start reading here.
 │   ├── profile.spec.js           Home screen form (2 quick @smoke tests)
 │   ├── cart.spec.js              Adding products, changing quantity (2 tests)
-│   └── checkout.e2e.spec.js      A full order, start to finish (1 @e2e test)
+│   ├── checkout.e2e.spec.js      A full order, start to finish (1 @e2e test)
+│   └── examples/             ← 🎓 One file per Mobilewright topic, for learning (@examples)
 │
 ├── pages/                    ← 📄 ONE FILE PER APP SCREEN ("Page Objects")
 │   ├── BasePage.js               Shared tools every screen uses
@@ -119,6 +122,7 @@ mobile-app-automation/
 ├── fixtures/
 │   └── pages.fixture.js      ← 🍽 Prepares the pages for each test and restarts the app
 │
+├── apk/                      ← 📱 Put the app's .apk here; the tests install it for you
 ├── mobilewright.config.js    ← ⚙️ Settings: which app, which platform, time limits
 ├── package.json              ← 📦 Project info and shortcut commands (npm run ...)
 │
@@ -220,10 +224,23 @@ You need 3 things on your computer.
 | Run only the full **order** test | `npm run test:e2e` |
 | Run **one file** | `npx mobilewright test tests/cart.spec.js` |
 | Run tests whose name contains some words | `npx mobilewright test --grep "quantity"` |
+| Run only the **learning examples** | `npm run test:examples` |
+| Skip the examples (only the real tests) | `npx mobilewright test --grep-invert @examples` |
+| See **which** tests would run, without running them | `npm run test:list` |
+| Stop at the **first** failure | `npx mobilewright test -x` |
+| Retry failed tests up to 2 times | `npx mobilewright test --retries=2` |
+| Hunt a **flaky** test (run each test 10 times) | `npm run test:flaky-hunt -- tests/cart.spec.js` |
+| Show Mobilewright's **debug logs** | `npm run test:debug` |
 | Open the **results report** | `npm run report` |
 | List connected phones/emulators | `npm run devices` |
+| Find the best **locator** for any element (opens a browser) | `npm run inspect` |
+| **Record** your taps and turn them into test code | `npm run codegen` |
+| Save a **screenshot** of the emulator as `screenshot.png` | `npm run screenshot` |
+| Check your computer is set up correctly | `npm run doctor` |
 
-The whole suite (5 tests) takes about 1.5 minutes.
+Anything after `--` is passed to Mobilewright, e.g. `npm test -- --grep "quantity"`.
+
+The 5 real tests take about 1.5 minutes. With the learning examples (`npm test` runs both), expect about 5–6 minutes.
 
 ---
 
@@ -337,6 +354,65 @@ and label. Or run `npx mobilewright codegen`, tap around the app, and it writes 
 
 ---
 
+## 🎓 Learn Mobilewright with examples
+
+The folder `tests/examples/` has a small, working example of **every feature** shown in the
+[Mobilewright docs](https://mobilewright.dev/docs/), written for the QA Shop app. Each test
+does one thing and its name says what it shows. Read them in order:
+
+| File | What you learn | Docs page |
+|------|----------------|-----------|
+| `01-locators.spec.js` | How to **find** things: `getByText`, `getByPlaceholder`, `getByTestId`, `getByRole`, `getByType`, `getByLabel`, `first/last/nth/count/all`, looking inside another element, `filter`, `and/or` | [Locators](https://mobilewright.dev/docs/guides/locators) |
+| `02-actions.spec.js` | How to **do** things: `fill`, `clear`, `tap`, `check/uncheck`, dropdowns, `doubleTap`, `longPress`, swiping, scrolling, the BACK button, the keyboard, screenshots | [Writing tests](https://mobilewright.dev/docs/getting-started/writing-tests) |
+| `03-assertions.spec.js` | How to **check** things: `toBeVisible`, `toHaveText`, `toHaveValue`, `toHaveCount`, `not`, timeouts, plain values, `resolves/rejects`, `expect.poll`, `expect.soft` | [Assertions](https://mobilewright.dev/docs/guides/assertions) |
+| `04-device.spec.js` | How to control the **phone**: open/close/reset the app, which apps are installed, screen size, rotating, location, recording a video, installing an `.apk`, opening a link | [Writing tests](https://mobilewright.dev/docs/getting-started/writing-tests) |
+| `05-test-structure.spec.js` | How to **organise** tests: groups, before/after hooks, named steps, tags, settings from the terminal, skipping, more time, retries, report attachments, serial groups | [Retries](https://mobilewright.dev/docs/test/retries), [Timeouts](https://mobilewright.dev/docs/test/timeouts) |
+
+Run them all with `npm run test:examples`, or one file with
+`npx mobilewright test tests/examples/02-actions.spec.js`.
+
+**Try this:** break one line on purpose (change `'SUBMIT'` to `'SUBMITT'`), run the file,
+and read the error. Then fix it. Reading errors is the most useful skill in testing.
+
+The **real** tests (`profile`, `cart`, `checkout`) use the same features, but hide them
+inside the Page Objects in `pages/`. The examples show each feature on its own.
+
+---
+
+## ⚙️ Settings you can change (config)
+
+All settings live in `mobilewright.config.js`. Lines starting with `//` are switched off;
+remove the `//` to switch one on.
+
+**Which app gets installed** (see [Setup step 3](#3-the-qa-shop-app-and-this-project)):
+`APK_PATH` if you set it, otherwise the first `.apk` in `apk/`, otherwise nothing.
+
+**Time limits.** If something takes longer than this, the test fails:
+
+| Setting | Default here | What it limits |
+|---------|--------------|----------------|
+| `timeout` | 90 seconds | one whole test |
+| `expect.timeout` | 5 seconds | each `expect(...)` check |
+| `use.actionTimeout` | 5 seconds | each `tap`, `fill`... waiting for its element |
+| `use.appLaunchTimeout` | 20 seconds | opening the app |
+| `use.installTimeout` | 2 minutes | installing the `.apk` |
+| `globalTimeout` | off | the whole run |
+
+You can also change one test (`test.setTimeout(120_000)`) or one check
+(`toBeVisible({ timeout: 10_000 })`). See `tests/examples/05-test-structure.spec.js`.
+
+**Retries.** `retries: process.env.CI ? 2 : 0` means: on a CI server (like GitHub
+Actions), try a failed test 2 more times; on your laptop, don't. A test that passes only on
+a retry is marked **flaky** in the report. Fix it, don't hide it.
+
+**Workers.** `workers: 1` runs one test at a time. Each worker needs **its own** phone, so
+more workers only help when you have more emulators or a cloud device service.
+
+**Projects** run the same tests on different phones. See the commented-out `projects`
+block in the config, then use `npx mobilewright test --project=pixel`.
+
+---
+
 ## 🧯 When something goes wrong
 
 | You see | What it means / what to do |
@@ -347,6 +423,9 @@ and label. Or run `npx mobilewright codegen`, tap around the app, and it writes 
 | `Expected "Total: $79.99", received "Total: $159.98"` | The app works, but the result is different from what the test expected. Check the test data and whether the cart was empty at the start. |
 | Taps land in the wrong place | The keyboard or a pop-up message may be covering the button. Use `hideKeyboard()` before tapping. |
 | A test passes sometimes and fails other times | A **flaky** test, usually timing. See the lesson below. |
+| Can't find the right locator | Run `npm run inspect`. It opens a web page with a live picture of the emulator; click any element to see the best locator for it. |
+| Not sure your computer is set up right | Run `npm run doctor` (or `npx mobilewright doctor --category android` for Android checks only). |
+| You want to see what Mobilewright is doing | Run `npm run test:debug` to print its debug logs. |
 | Something else | Open `npm run report`, or the `error-context.md` file inside `test-results/`. They show the screen contents at the moment of failure. |
 
 ---

@@ -14,6 +14,12 @@
     "test:examples": "mobilewright test tests/examples",
     "report": "mobilewright show-report mobilewright-report",
     "devices": "mobilewright devices",
-    "doctor": "mobilewright doctor"
+    "doctor": "mobilewright doctor",
+    "test:list": "mobilewright test --list",
+    "test:flaky-hunt": "mobilewright test --repeat-each=10 --retries=0",
+    "test:debug": "DEBUG=mw:* mobilewright test",
+    "inspect": "mobilewright inspect",
+    "codegen": "mobilewright codegen",
+    "screenshot": "mobilewright screenshot --output screenshot.png"
   }
 }
