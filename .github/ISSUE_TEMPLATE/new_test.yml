@@ -1,0 +1,61 @@
+name: 🧪 Idea for a new test
+description: Suggest something in the QA Shop app that should be tested.
+title: "[Test idea] "
+labels: ["test idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it like a short story a person could follow by hand.
+        No code needed. Good ideas become new tests (maybe written by you!).
+
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Which screen?
+      multiple: true
+      options:
+        - Home (profile form)
+        - Products
+        - Cart
+        - Checkout
+        - Confirmation
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What a person would tap and type, one step per line.
+      placeholder: |
+        1. Fill in the profile form and tap SUBMIT
+        2. Tap SHOP NOW
+        3. Add Smart Watch to the cart
+        4. Open the cart and tap "−" until it is removed
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+      placeholder: The cart says "Your cart is empty".
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tag
+    attributes:
+      label: What kind of test?
+      options:
+        - "@smoke: quick check of one screen"
+        - "@e2e: a full journey, start to finish"
+        - "Not sure"
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to write it yourself?
+      options:
+        - label: Yes, I'd like to try. (See "Write your first test" in the README.)
