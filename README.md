@@ -24,8 +24,9 @@ That program is called an **automated test**.
 9. [Write your first test (exercise)](#-write-your-first-test-exercise)
 10. [Learn Mobilewright with examples](#-learn-mobilewright-with-examples)
 11. [Settings you can change (config)](#-settings-you-can-change-config)
-12. [When something goes wrong](#-when-something-goes-wrong)
-13. [Lessons learned in this project](#-lessons-learned-in-this-project)
+12. [Running the tests on GitHub (CI)](#-running-the-tests-on-github-ci)
+13. [When something goes wrong](#-when-something-goes-wrong)
+14. [Lessons learned in this project](#-lessons-learned-in-this-project)
 
 ---
 
@@ -410,6 +411,38 @@ more workers only help when you have more emulators or a cloud device service.
 
 **Projects** run the same tests on different phones. See the commented-out `projects`
 block in the config, then use `npx mobilewright test --project=pixel`.
+
+---
+
+## ☁️ Running the tests on GitHub (CI)
+
+**CI** ("continuous integration") means a computer in the cloud runs your tests
+automatically every time you push code, so nobody forgets to.
+
+The file `.github/workflows/mobilewright.yml` tells GitHub Actions to:
+
+1. start a Linux machine and install the test tools (`npm ci`),
+2. start an Android emulator on it,
+3. install the app from `apk/` and run all the tests,
+4. save the HTML report, even if tests failed.
+
+It runs on every push to `main`, on every pull request, and when you click
+**Run workflow** on the repository's **Actions** tab.
+
+**Important:** GitHub can only install the app if the `.apk` is **in the repository**.
+Commit the file in `apk/`, or the run stops with "No .apk in apk/".
+
+**To read the results:** open the run on the **Actions** tab, download
+`mobilewright-report` at the bottom, unzip it, then run:
+
+```bash
+npx mobilewright show-report ./path/to/mobilewright-report
+```
+
+**Faster runs (sharding).** With many tests, you can split them across several machines:
+`npx mobilewright test --shard=1/3` runs the first third, `--shard=2/3` the second, and so
+on. See the [sharding docs](https://mobilewright.dev/docs/test/sharding). With 5 real tests,
+this project doesn't need it yet.
 
 ---
 
