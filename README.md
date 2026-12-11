@@ -1,5 +1,7 @@
 # 📱 Mobile App Automation — a beginner's project
 
+[![Mobilewright tests](https://github.com/rafiulalamantar/mobile-app-automation/actions/workflows/mobilewright.yml/badge.svg?branch=main)](https://github.com/rafiulalamantar/mobile-app-automation/actions/workflows/mobilewright.yml)
+
 This project contains **robot tests** for a small Android shopping app called **QA Shop**.
 
 Instead of a person tapping through the app by hand to check that it works, a small
@@ -495,6 +497,9 @@ The file `.github/workflows/mobilewright.yml` tells GitHub Actions to:
 
 It runs on every push to `main`, on every pull request, and when you click
 **Run workflow** on the repository's **Actions** tab.
+
+The **badge** at the top of this README shows the result of the latest run on `main`:
+green **passing** or red **failing**. Click it to open the runs.
 
 **Important:** GitHub can only install the app if the `.apk` is **in the repository**.
 Commit the file in `apk/`, or the run stops with "No .apk in apk/".
