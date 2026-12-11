@@ -1,0 +1,18 @@
+{
+  "name": "mobile-app-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beginner-friendly automated tests for the QA Shop Android demo app, using Mobilewright.",
+  "devDependencies": {
+    "@mobilewright/test": "^1.1.0",
+    "mobilewright": "^1.1.0"
+  },
+  "scripts": {
+    "test": "mobilewright test",
+    "test:smoke": "mobilewright test --grep @smoke",
+    "test:e2e": "mobilewright test --grep @e2e",
+    "report": "mobilewright show-report mobilewright-report",
+    "devices": "mobilewright devices",
+    "doctor": "mobilewright doctor"
+  }
+}
