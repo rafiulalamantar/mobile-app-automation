@@ -7,6 +7,13 @@
 #  a Linux machine starts an Android emulator, then runs the tests.
 #  The app is installed from the apk/ folder, so that folder's .apk
 #  must be committed to the repository.
+#
+#  Run ONLY SOME tests: Actions tab → "Mobilewright tests" →
+#  "Run workflow", then fill in ONE of the boxes:
+#    - rerun_failed_from: the ID of an earlier run (the number at the end
+#      of its web address). Only the tests that failed there are run.
+#    - tests: files or file:line, e.g. "tests/checkout.e2e.spec.js tests/cart.spec.js:19"
+#  Leave both empty to run everything.
 # ============================================================
 name: Mobilewright tests
 
@@ -16,6 +23,19 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch: # adds a "Run workflow" button on GitHub
+    inputs:
+      rerun_failed_from:
+        description: 'Run only the tests that FAILED in this earlier run (its run ID). Empty = not used.'
+        required: false
+        default: ''
+      tests:
+        description: 'Or run only these tests (files or file:line, separated by spaces). Empty = all tests.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read # lets this run download the failed-tests list of an earlier run
 
 jobs:
   test:
@@ -36,26 +56,82 @@ jobs:
         run: |
           ls apk/*.apk || { echo "::error::No .apk in apk/. Commit the app's .apk so CI can install it."; exit 1; }
 
+      # Decide WHICH tests to run. The result goes into the TESTS variable
+      # (empty = all tests). The inputs are read through env, never pasted
+      # into the script, so odd text in a box can't run as a command.
+      - name: Choose which tests to run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RERUN_FROM: ${{ inputs.rerun_failed_from }}
+          TESTS_INPUT: ${{ inputs.tests }}
+        run: |
+          if [ -n "$RERUN_FROM" ]; then
+            case "$RERUN_FROM" in *[!0-9]*) echo "::error::rerun_failed_from must be a run ID (numbers only)"; exit 1 ;; esac
+            gh run download "$RERUN_FROM" --repo "$GITHUB_REPOSITORY" --name failed-tests --dir previous \
+              || { echo "::error::Run $RERUN_FROM has no failed-tests list (it may be too old, or still running)."; exit 1; }
+            TESTS=$(tr '\n' ' ' < previous/failed-tests.txt)
+            if [ -z "${TESTS// /}" ]; then
+              echo "Nothing failed in run $RERUN_FROM, so there is nothing to re-run." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "SKIP_TESTS=1" >> "$GITHUB_ENV"
+            fi
+          else
+            TESTS="$TESTS_INPUT"
+          fi
+          # Only allow characters that appear in test paths
+          case "$TESTS" in *[!A-Za-z0-9_./:\ -]*) echo "::error::tests may only contain file paths and :line numbers"; exit 1 ;; esac
+          echo "TESTS=$TESTS" >> "$GITHUB_ENV"
+          echo "### Tests in this run" >> "$GITHUB_STEP_SUMMARY"
+          echo "${TESTS:-all tests}" >> "$GITHUB_STEP_SUMMARY"
+
       # Lets the Linux machine run the emulator fast (hardware acceleration)
       - name: Enable KVM
+        if: env.SKIP_TESTS != '1'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: Start an emulator and run the tests
+        if: env.SKIP_TESTS != '1'
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json # where the json reporter writes
         with:
           api-level: 31
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          # CI=true is set by GitHub, so the config retries failed tests 2 times
-          script: npx mobilewright test --reporter html
+          # CI=true is set by GitHub, so the config retries failed tests 2 times.
+          # $TESTS is empty (all tests) or a list of files / file:line.
+          script: npx mobilewright test $TESTS --reporter list,html,json
+
+      # Write down which tests failed, so a later run can re-run only those
+      - name: List the failed tests
+        if: ${{ !cancelled() && env.SKIP_TESTS != '1' }}
+        run: |
+          node scripts/failed-tests.js results.json > failed-tests.txt
+          if [ -s failed-tests.txt ]; then
+            {
+              echo "### ❌ Failed tests"
+              echo '```'
+              cat failed-tests.txt
+              echo '```'
+              echo "To re-run only these: **Run workflow** → rerun_failed_from = \`${{ github.run_id }}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ✅ No failed tests" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && env.SKIP_TESTS != '1' }}
+        with:
+          name: failed-tests
+          path: failed-tests.txt
+          retention-days: 30
 
       # Keep the HTML report even when tests fail (download it from the run's page)
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP_TESTS != '1' }}
         with:
           name: mobilewright-report
           path: mobilewright-report/
