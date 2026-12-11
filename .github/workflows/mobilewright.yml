@@ -50,10 +50,6 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          # Pretend a real keyboard is plugged in, so Android doesn't show the
-          # on-screen keyboard. On this emulator it wouldn't close and covered
-          # the Coupon box and the "Coupon applied" message.
-          enable-hw-keyboard: true
           # CI=true is set by GitHub, so the config retries failed tests 2 times
           script: npx mobilewright test --reporter html
 
