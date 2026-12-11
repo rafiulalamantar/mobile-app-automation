@@ -1,0 +1,90 @@
+name: 🐞 A test is failing or broken
+description: A test fails, is flaky, or something in the project doesn't work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The more of this you fill in, the faster it gets fixed.
+        Tip: `npm run report` opens the results page with a screenshot of the failure.
+
+  - type: input
+    id: test
+    attributes:
+      label: Which test?
+      description: The file and test name from the error, or "all".
+      placeholder: "tests/cart.spec.js › Cart › increasing quantity updates total"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it fail?
+      options:
+        - On my computer (emulator)
+        - On GitHub Actions (CI)
+        - Both
+    validations:
+      required: true
+
+  - type: dropdown
+    id: how-often
+    attributes:
+      label: How often?
+      description: A test that fails only sometimes is called "flaky".
+      options:
+        - Every time
+        - Sometimes (flaky)
+        - Only once so far
+    validations:
+      required: true
+
+  - type: textarea
+    id: error
+    attributes:
+      label: The error message
+      description: Copy the red part from the Terminal, starting at the test name.
+      render: text
+      placeholder: |
+        1) tests/cart.spec.js:30:3 › Cart › increasing quantity updates total
+           Expected "Total: $159.98", received "Total: $79.99"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The command you ran, and anything you did before.
+      placeholder: |
+        1. Started the emulator
+        2. Ran: npx mobilewright test tests/cart.spec.js
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: The test passes.
+
+  - type: input
+    id: ci-run
+    attributes:
+      label: CI run link (if it failed on GitHub)
+      placeholder: https://github.com/.../actions/runs/123456789
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Your setup
+      description: Paste the output of `npx mobilewright doctor --category android` and `adb devices`.
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag the failure screenshot from the report here (optional).

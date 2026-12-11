@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📚 Mobilewright docs
+    url: https://mobilewright.dev/docs/
+    about: How locators, actions, assertions and settings work.
+  - name: 🔎 How to find a locator
+    url: https://github.com/rafiulalamantar/mobile-app-automation#-how-to-find-a-locator-with-the-inspector
+    about: Step-by-step guide to npx mobilewright inspect in this project's README.

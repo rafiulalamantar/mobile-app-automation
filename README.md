@@ -130,7 +130,8 @@ mobile-app-automation/
 ├── apk/                      ← 📱 Put the app's .apk here; the tests install it for you
 ├── .github/
 │   ├── workflows/mobilewright.yml  ← ☁️ Runs the tests on GitHub Actions (CI)
-│   └── pull_request_template.md    ← 📝 The form a new pull request starts with
+│   ├── pull_request_template.md    ← 📝 The form a new pull request starts with
+│   └── ISSUE_TEMPLATE/             ← 🐞 Forms for reporting a bug or a new test idea
 ├── scripts/
 │   └── failed-tests.js       ← Lists failed tests so CI can re-run only those
 ├── mobilewright.config.js    ← ⚙️ Settings: which app, which platform, time limits
@@ -532,6 +533,11 @@ gh workflow run mobilewright.yml -f tests="tests/checkout.e2e.spec.js"
 **Pull requests.** When you open a pull request on GitHub, its description starts with a
 short form (from `.github/pull_request_template.md`): what changed, why, how you tested it,
 and a checklist. Fill it in so the reviewer knows what to look at.
+
+**Issues.** On the **Issues** tab, **New issue** offers two short forms:
+**🐞 A test is failing or broken** (asks for the test, the error, and where it fails) and
+**🧪 Idea for a new test** (the steps a person would follow, and what should happen).
+They live in `.github/ISSUE_TEMPLATE/`.
 
 **Important:** GitHub can only install the app if the `.apk` is **in the repository**.
 Commit the file in `apk/`, or the run stops with "No .apk in apk/".
