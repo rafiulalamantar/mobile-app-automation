@@ -22,12 +22,13 @@ That program is called an **automated test**.
 7. [Reading the results](#-reading-the-results)
 8. [How one test works, line by line](#-how-one-test-works-line-by-line)
 9. [Write your first test (exercise)](#-write-your-first-test-exercise)
-10. [Learn Mobilewright with examples](#-learn-mobilewright-with-examples)
-11. [Settings you can change (config)](#-settings-you-can-change-config)
-12. [Running the tests on GitHub (CI)](#-running-the-tests-on-github-ci)
-13. [Windows, Docker and cloud phones](#-windows-docker-and-cloud-phones)
-14. [When something goes wrong](#-when-something-goes-wrong)
-15. [Lessons learned in this project](#-lessons-learned-in-this-project)
+10. [How to find a locator (with the Inspector)](#-how-to-find-a-locator-with-the-inspector)
+11. [Learn Mobilewright with examples](#-learn-mobilewright-with-examples)
+12. [Settings you can change (config)](#-settings-you-can-change-config)
+13. [Running the tests on GitHub (CI)](#-running-the-tests-on-github-ci)
+14. [Windows, Docker and cloud phones](#-windows-docker-and-cloud-phones)
+15. [When something goes wrong](#-when-something-goes-wrong)
+16. [Lessons learned in this project](#-lessons-learned-in-this-project)
 
 ---
 
@@ -350,9 +351,74 @@ Want to see *how* `addToCart` taps the button? Open `pages/ProductsPage.js` and 
 - Pay with `'Credit Card'` using `checkoutPage.selectPayment('Credit Card')`.
 - Place an order, then `confirmationPage.cancelOrder()`.
 
-**Tip, finding the right words for a locator:** run `npx mobilewright inspect`.
-It opens a browser view of the phone screen, and you can click any element to see its text
-and label. Or run `npx mobilewright codegen`, tap around the app, and it writes test code for you.
+**Tip, finding the right words for a locator:** use the Inspector. See
+[How to find a locator](#-how-to-find-a-locator-with-the-inspector).
+
+---
+
+## 🔎 How to find a locator (with the Inspector)
+
+A test can only tap a button if it knows how to **find** it. The words you see on screen
+are not always enough: an icon has no words, and "ADD" appears 8 times. The **Inspector**
+shows you exactly how Mobilewright sees each element and suggests the best locator.
+
+**1. Start the emulator and open the app** on the screen you want to test
+(e.g. the Products screen).
+
+**2. Start the Inspector** in the project folder:
+
+```bash
+npx mobilewright inspect          # or: npm run inspect
+```
+
+The Terminal prints `Mobilewright Inspector running at http://127.0.0.1:4621` and your
+browser opens that page. (If it doesn't, copy the address into the browser yourself.)
+Port 4621 busy? Use another one: `npx mobilewright inspect --port 8080`.
+
+**3. Pick your device** in the drop-down at the top (e.g. *Pixel 7a API 31 (android,
+emulator)*). A live picture of the phone screen appears.
+
+**4. Click the element** you want, on the picture. The side panel shows:
+
+- **Locator Strategies:** the recommended locator first, e.g.
+  `getByTestId('btn_add_to_cart')` or `getByLabel('Cart')`. Click
+  **+N more** to see other ways to find the same element.
+- **Properties:** what the phone reports about the element: its type
+  (`android.widget.Button`), text, resource-id, label, and whether it's enabled or checked.
+
+**5. Copy the locator** and use it in your test or page file:
+
+```js
+await screen.getByLabel('Cart').tap();
+await expect(screen.getByTestId('tv_cart_total')).toHaveText('Total: $79.99');
+```
+
+**6. The phone changed screen?** Click **Refresh**, or switch on **Auto-refresh**
+(every 1 second to 1 minute) so the picture follows the app.
+
+**7. Stop the Inspector** with **Ctrl + C** in the Terminal.
+
+**Which locator should I pick?** The Inspector suggests them in this order, and so should you:
+
+| Order | Locator | Why | QA Shop example |
+|-------|---------|-----|-----------------|
+| 1 | `getByTestId` | The developer's ID. Doesn't change when the words or language change. | `getByTestId('et_full_name')` |
+| 2 | `getByRole` | The kind of element plus its name. | `getByRole('button', { name: 'SUBMIT' })` |
+| 3 | `getByLabel` | A hidden label, used for icons without words. | `getByLabel('Cart')` |
+| 4 | `getByText` | The words on screen. Easy to read, but breaks if the words change. | `getByText('PROCEED TO CHECKOUT')` |
+
+**A "dup" badge** means that locator matches **more than one** element. For example,
+`getByTestId('btn_add_to_cart')` matches every product's ADD button. Make it unique:
+
+```js
+screen.getByText('ADD').nth(1)                                        // by position (2nd product)
+screen.getByLabel('product_Smart Watch').getByRole('button')          // inside one product card
+screen.getByTestId('card_product').filter({ hasText: 'Smart Watch' }) // the card that says "Smart Watch"
+```
+
+**Even faster: record a test.** `npx mobilewright codegen` (or `npm run codegen`) opens a
+similar page. Tap around the app on the picture, and it writes the test code for you. Use
+it to learn, then tidy the code into the Page Objects.
 
 ---
 
@@ -541,7 +607,8 @@ These services cost money and need an account. You don't need one for this proje
 | `Expected "Total: $79.99", received "Total: $159.98"` | The app works, but the result is different from what the test expected. Check the test data and whether the cart was empty at the start. |
 | Taps land in the wrong place | The keyboard or a pop-up message may be covering the button. Use `hideKeyboard()` before tapping. |
 | A test passes sometimes and fails other times | A **flaky** test, usually timing. See the lesson below. |
-| Can't find the right locator | Run `npm run inspect`. It opens a web page with a live picture of the emulator; click any element to see the best locator for it. |
+| Can't find the right locator | Run `npx mobilewright inspect` and click the element. See [How to find a locator](#-how-to-find-a-locator-with-the-inspector). |
+| The Inspector says "No devices found" | The emulator isn't running yet. Start it, then click **Refresh**. |
 | Not sure your computer is set up right | Run `npm run doctor` (or `npx mobilewright doctor --category android` for Android checks only). |
 | You want to see what Mobilewright is doing | Run `npm run test:debug` to print its debug logs. |
 | Something else | Open `npm run report`, or the `error-context.md` file inside `test-results/`. They show the screen contents at the moment of failure. |
