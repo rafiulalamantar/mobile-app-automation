@@ -501,6 +501,11 @@ It runs on every push to `main`, on every pull request, and when you click
 The **badge** at the top of this README shows the result of the latest run on `main`:
 green **passing** or red **failing**. Click it to open the runs.
 
+**CI status:** ✅ passing. All 55 tests (5 real tests + 50 learning examples) passed on
+`main` on 2026-12-11 in 6.6 minutes
+([run 48880296520](https://github.com/rafiulalamantar/mobile-app-automation/actions/runs/48880296520)).
+The badge always shows the newest result.
+
 **Run only the failed tests.** A full run takes about 15 minutes. After a run with
 failures, its summary page lists the failed tests and its **run ID** (the number at the
 end of the run's web address). To run just those again:
