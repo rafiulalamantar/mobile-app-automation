@@ -179,17 +179,17 @@ You need 3 things on your computer.
    Pick **one** of these — the tests install it for you each run, so you never have to
    type the file's path into the code:
 
-   - **Easiest:** make a folder called `apps` inside this project and put the `.apk` in it
-     (any file name is fine). The tests find it there by themselves.
+   - **Easiest:** put the `.apk` in the `apk` folder of this project
+     (e.g. `apk/app-debug.apk` — any file name is fine). The tests find it there by themselves.
    - **Keep it anywhere:** tell the tests where the file is with `APK_PATH`:
      ```bash
      APK_PATH=~/Downloads/qashop.apk npm test
      ```
      The path can be a full path, or start from this project folder (e.g. `APK_PATH=builds/qashop.apk`).
-     If you set `APK_PATH`, it wins over the `apps` folder. If the file isn't there, the
+     If you set `APK_PATH`, it wins over the `apk` folder. If the file isn't there, the
      run stops straight away and tells you the path it looked for.
    - **Install it yourself once:** drag and drop the `.apk` onto the emulator window, or run
-     `adb install path/to/qashop.apk`. With no `apps` folder and no `APK_PATH`, the tests
+     `adb install path/to/qashop.apk`. With no `.apk` in the `apk` folder and no `APK_PATH`, the tests
      just use the app already on the emulator.
 
    Tip: to avoid typing `APK_PATH=...` every time, add this line to `~/.zshrc`
