@@ -11,6 +11,7 @@
  *  Run only this file:  npx mobilewright test tests/examples/02-actions.spec.js
  */
 const { test, expect } = require('@mobilewright/test');
+const { BasePage } = require('../../pages');
 const { openFreshApp, goToProducts } = require('./helpers');
 
 test.describe('Actions @examples', () => {
@@ -47,9 +48,16 @@ test.describe('Actions @examples', () => {
     await expect(books).toBeChecked();
   });
 
-  test('tap a dropdown, then tap an option', async ({ screen }) => {
-    await screen.getByText('Select Country').tap(); // opens the list
-    await screen.getByText('India').tap();          // picks an option
+  test('tap a dropdown, then tap an option', async ({ screen, device }) => {
+    // The simple way is two taps:
+    //   await screen.getByText('Select Country').tap(); // opens the list
+    //   await screen.getByText('India').tap();          // picks an option
+    // That works on your laptop. On slow emulators (like GitHub Actions), reading
+    // the screen can fail for a moment while the list pops open, so we use the
+    // BasePage helper, which does the same two taps but tries again if needed.
+    // Read selectFromSpinner() in pages/BasePage.js to see how.
+    const page = new BasePage(screen, device);
+    await page.selectFromSpinner('Select Country', 'India');
     await expect(screen.getByText('India')).toBeVisible();
   });
 

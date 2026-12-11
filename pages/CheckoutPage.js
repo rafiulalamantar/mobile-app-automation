@@ -58,6 +58,8 @@ class CheckoutPage extends BasePage {
 
   /** Type a coupon code and tap APPLY. */
   async applyCoupon(code) {
+    await this.hideKeyboard();                     // the keyboard can hide the coupon box
+    await this.couponInput.scrollIntoViewIfNeeded();
     await this.couponInput.fill(code);
     await this.hideKeyboard();
     await this.applyButton.tap();

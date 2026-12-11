@@ -645,6 +645,14 @@ Real bugs we found and fixed while building these tests. Good to know as a teste
    The cart's minus button uses `−` (a real minus sign), not `-` (the hyphen key).
    A locator with the wrong one never finds the button.
 
+6. **Passing on your laptop doesn't mean passing everywhere.**
+   The first run on GitHub Actions failed tests that always passed locally. The cloud
+   emulator is slower and has a different keyboard. The Escape key didn't close its
+   keyboard, which then covered the Coupon box. And reading the screen sometimes failed
+   while a dropdown list was popping open. The fixes are in `pages/BasePage.js`:
+   `hideKeyboard()` now uses two ways to close the keyboard, and `selectFromSpinner()`
+   waits and tries again. Screenshots in the CI report showed exactly what happened.
+
 ---
 
 Happy testing! 🎉
