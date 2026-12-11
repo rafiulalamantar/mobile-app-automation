@@ -25,8 +25,9 @@ That program is called an **automated test**.
 10. [Learn Mobilewright with examples](#-learn-mobilewright-with-examples)
 11. [Settings you can change (config)](#-settings-you-can-change-config)
 12. [Running the tests on GitHub (CI)](#-running-the-tests-on-github-ci)
-13. [When something goes wrong](#-when-something-goes-wrong)
-14. [Lessons learned in this project](#-lessons-learned-in-this-project)
+13. [Windows, Docker and cloud phones](#-windows-docker-and-cloud-phones)
+14. [When something goes wrong](#-when-something-goes-wrong)
+15. [Lessons learned in this project](#-lessons-learned-in-this-project)
 
 ---
 
@@ -443,6 +444,90 @@ npx mobilewright show-report ./path/to/mobilewright-report
 `npx mobilewright test --shard=1/3` runs the first third, `--shard=2/3` the second, and so
 on. See the [sharding docs](https://mobilewright.dev/docs/test/sharding). With 5 real tests,
 this project doesn't need it yet.
+
+---
+
+## 🪟 Windows, Docker and cloud phones
+
+### Setting up on Windows
+
+From the [Windows guide](https://mobilewright.dev/docs/getting-started/windows). Open
+**PowerShell as Administrator** and run:
+
+```powershell
+winget install OpenJS.NodeJS.LTS
+winget install Microsoft.OpenJDK.17
+winget install Google.AndroidStudio
+```
+
+Then open Android Studio once, let it download the SDK, and create an emulator.
+
+Tell Windows where Java and the Android SDK are (still as Administrator):
+
+```powershell
+$jdk = Get-ChildItem "C:\Program Files\Microsoft" -Directory -Filter "jdk-17*" | Select-Object -First 1
+[Environment]::SetEnvironmentVariable("JAVA_HOME", $jdk.FullName, "Machine")
+
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+[Environment]::SetEnvironmentVariable("ANDROID_HOME", $sdk, "Machine")
+$path = [Environment]::GetEnvironmentVariable("Path", "Machine")
+[Environment]::SetEnvironmentVariable("Path", "$path;$sdk\platform-tools;$sdk\emulator", "Machine")
+```
+
+For a fast emulator, switch on the Windows Hypervisor Platform, then **restart**:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
+```
+
+Open a **new** PowerShell window and check everything:
+
+```powershell
+npx mobilewright doctor --category android
+npx mobilewright devices
+```
+
+**Commands are a little different on Windows.** Setting a value for one command:
+
+```powershell
+$env:APK_PATH = "C:\Users\you\Downloads\qashop.apk"; npm test
+$env:DEBUG = "mw:*"; npx mobilewright test   # instead of npm run test:debug
+```
+
+### Running in Docker (no Node or Android SDK on your computer)
+
+From the [Docker guide](https://mobilewright.dev/docs/guides/docker). The emulator still runs
+on your computer; Docker only runs the test tools and talks to the emulator through `adb`.
+
+```bash
+# Check the setup (on Linux, add: --add-host=host.docker.internal:host-gateway)
+docker run --rm ghcr.io/mobile-next/mobilewright doctor
+
+# Run this project's tests from inside the project folder
+docker run --rm -v "$(pwd):/home/mwuser" ghcr.io/mobile-next/mobilewright test
+```
+
+### Cloud phones (no emulator at all)
+
+From the [cloud providers guide](https://mobilewright.dev/docs/cloud-providers). Services
+like Mobile Next, BrowserStack, Sauce Labs and TestingBot lend you real phones over the
+internet. Only the **driver** in `mobilewright.config.js` changes; the tests stay the same.
+For example, with [Mobile Next](https://mobilewright.dev/docs/cloud-providers/mobile-next-cloud):
+
+```js
+import { MobileNextDriver } from '@mobilewright/driver-mobilenext';  // add at the top
+
+// inside defineConfig({ ... }):
+driver: new MobileNextDriver(),   // reads your key from MOBILENEXT_API_KEY
+deviceType: 'real',               // a real phone, not an emulator
+workers: 4,                       // 4 phones at once = about 4x faster
+```
+
+```bash
+MOBILENEXT_API_KEY=your-key npx mobilewright test
+```
+
+These services cost money and need an account. You don't need one for this project.
 
 ---
 
