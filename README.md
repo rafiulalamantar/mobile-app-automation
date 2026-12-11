@@ -651,7 +651,10 @@ Real bugs we found and fixed while building these tests. Good to know as a teste
    keyboard, which then covered the Coupon box. And reading the screen sometimes failed
    while a dropdown list was popping open. The fixes are in `pages/BasePage.js`:
    `hideKeyboard()` now uses two ways to close the keyboard, and `selectFromSpinner()`
-   waits and tries again. Screenshots in the CI report showed exactly what happened.
+   waits and tries again. Even then, the cloud emulator's keyboard refused to close, so
+   the CI workflow now tells the emulator a real keyboard is plugged in
+   (`enable-hw-keyboard: true`), and Android doesn't show the on-screen one at all.
+   Screenshots in the CI report showed exactly what happened.
 
 ---
 
