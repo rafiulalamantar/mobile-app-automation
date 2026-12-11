@@ -30,9 +30,9 @@ class ProductsPage extends BasePage {
     return this.screen.getByText('ADD').nth(productId - 1);
   }
 
-  /** A product's whole card (box). Used for long-press. */
-  productCard(productId) {
-    return this.screen.getByLabel(`product_${productId}`);
+  /** A product's whole card (box). Its hidden label is "product_" + the name. Used for long-press. */
+  productCard(product) {
+    return this.screen.getByLabel(`product_${product.name}`);
   }
 
   /** Check we are on the Products screen. */
@@ -64,7 +64,7 @@ class ProductsPage extends BasePage {
 
   /** Press and hold a product for 1 second to open its menu. */
   async openProductMenu(product) {
-    await this.productCard(product.id).longPress({ duration: 1000 });
+    await this.productCard(product).longPress({ duration: 1000 });
   }
 
   /** Tap the 🛒 icon to open the cart. */
