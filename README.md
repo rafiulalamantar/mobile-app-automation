@@ -650,8 +650,10 @@ Real bugs we found and fixed while building these tests. Good to know as a teste
    emulator is slower and has a different keyboard. The Escape key didn't close its
    keyboard, which then covered the Coupon box. And reading the screen sometimes failed
    while a dropdown list was popping open. The fixes are in `pages/BasePage.js`:
-   `hideKeyboard()` now uses two ways to close the keyboard, and `selectFromSpinner()`
-   waits and tries again. Screenshots in the CI report showed exactly what happened.
+   `hideKeyboard()` now tries three ways to close the keyboard (the last one is the BACK
+   button, pressed only if the keyboard is still up), and `selectFromSpinner()` waits and
+   tries again. (We also tried telling the emulator a real keyboard was plugged in. That
+   hid the on-screen keyboard, but then Mobilewright couldn't type at all, so we undid it.) Screenshots in the CI report showed exactly what happened.
 
 ---
 

@@ -70,12 +70,19 @@ class BasePage {
    *
    * LESSON LEARNED: the Escape key alone didn't close the keyboard on the GitHub
    * Actions emulator, and keyboard.isVisible() can say "no" just after typing even
-   * when the keyboard is up. So always do both: Mobilewright's keyboard.hide()
-   * (does nothing if it's already closed), then the Escape key (key 111) with adb.
+   * when the keyboard is up. So try three ways, from gentlest to strongest:
+   *   1. Mobilewright's keyboard.hide() (does nothing if it's already closed)
+   *   2. the Escape key (key 111) with adb
+   *   3. if the keyboard is STILL showing, the phone's BACK button.
+   *      BACK closes an open keyboard. We only press it when the keyboard is
+   *      really up, because otherwise BACK would leave the screen.
    */
   async hideKeyboard() {
     await this.screen.keyboard.hide().catch(() => {}); // fine if it was already closed
     adb('input keyevent 111');
+    if (await this.screen.keyboard.isVisible().catch(() => false)) {
+      await this.screen.pressButton('BACK');
+    }
   }
 
   /**

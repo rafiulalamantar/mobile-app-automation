@@ -67,6 +67,8 @@ class CheckoutPage extends BasePage {
 
   /** Check the green "Coupon applied: 20% off" message. */
   async expectCouponApplied(percent) {
+    await this.hideKeyboard();                        // the keyboard can cover the message
+    await this.discountText.scrollIntoViewIfNeeded(); // it sits just above the bottom panel
     await expect(this.discountText).toContainText(`${percent}% off`);
   }
 
