@@ -11,6 +11,7 @@
     "test": "mobilewright test",
     "test:smoke": "mobilewright test --grep @smoke",
     "test:e2e": "mobilewright test --grep @e2e",
+    "test:examples": "mobilewright test tests/examples",
     "report": "mobilewright show-report mobilewright-report",
     "devices": "mobilewright devices",
     "doctor": "mobilewright doctor"
