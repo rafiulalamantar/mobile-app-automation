@@ -128,6 +128,11 @@ mobile-app-automation/
 │   └── pages.fixture.js      ← 🍽 Prepares the pages for each test and restarts the app
 │
 ├── apk/                      ← 📱 Put the app's .apk here; the tests install it for you
+├── .github/
+│   ├── workflows/mobilewright.yml  ← ☁️ Runs the tests on GitHub Actions (CI)
+│   └── pull_request_template.md    ← 📝 The form a new pull request starts with
+├── scripts/
+│   └── failed-tests.js       ← Lists failed tests so CI can re-run only those
 ├── mobilewright.config.js    ← ⚙️ Settings: which app, which platform, time limits
 ├── package.json              ← 📦 Project info and shortcut commands (npm run ...)
 │
@@ -523,6 +528,10 @@ With the GitHub CLI (`gh`) you can do the same from the Terminal:
 gh workflow run mobilewright.yml -f rerun_failed_from=48879382015
 gh workflow run mobilewright.yml -f tests="tests/checkout.e2e.spec.js"
 ```
+
+**Pull requests.** When you open a pull request on GitHub, its description starts with a
+short form (from `.github/pull_request_template.md`): what changed, why, how you tested it,
+and a checklist. Fill it in so the reviewer knows what to look at.
 
 **Important:** GitHub can only install the app if the `.apk` is **in the repository**.
 Commit the file in `apk/`, or the run stops with "No .apk in apk/".
