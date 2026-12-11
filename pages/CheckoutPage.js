@@ -58,6 +58,8 @@ class CheckoutPage extends BasePage {
 
   /** Type a coupon code and tap APPLY. */
   async applyCoupon(code) {
+    await this.hideKeyboard();                     // the keyboard can hide the coupon box
+    await this.couponInput.scrollIntoViewIfNeeded();
     await this.couponInput.fill(code);
     await this.hideKeyboard();
     await this.applyButton.tap();
@@ -65,6 +67,8 @@ class CheckoutPage extends BasePage {
 
   /** Check the green "Coupon applied: 20% off" message. */
   async expectCouponApplied(percent) {
+    await this.hideKeyboard();                        // the keyboard can cover the message
+    await this.discountText.scrollIntoViewIfNeeded(); // it sits just above the bottom panel
     await expect(this.discountText).toContainText(`${percent}% off`);
   }
 
