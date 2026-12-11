@@ -496,6 +496,24 @@ The file `.github/workflows/mobilewright.yml` tells GitHub Actions to:
 It runs on every push to `main`, on every pull request, and when you click
 **Run workflow** on the repository's **Actions** tab.
 
+**Run only the failed tests.** A full run takes about 15 minutes. After a run with
+failures, its summary page lists the failed tests and its **run ID** (the number at the
+end of the run's web address). To run just those again:
+
+1. Open the **Actions** tab → **Mobilewright tests** → **Run workflow**.
+2. Put the run ID in **rerun_failed_from** and click **Run workflow**.
+
+You can also type test files or `file:line` into the **tests** box instead, for example
+`tests/checkout.e2e.spec.js` or `tests/cart.spec.js:19`. Leave both boxes empty to run
+everything. Pushes to `main` and pull requests always run every test.
+
+With the GitHub CLI (`gh`) you can do the same from the Terminal:
+
+```bash
+gh workflow run mobilewright.yml -f rerun_failed_from=48879382015
+gh workflow run mobilewright.yml -f tests="tests/checkout.e2e.spec.js"
+```
+
 **Important:** GitHub can only install the app if the `.apk` is **in the repository**.
 Commit the file in `apk/`, or the run stops with "No .apk in apk/".
 
